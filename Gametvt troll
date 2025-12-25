@@ -1,0 +1,157 @@
+-- RASTREADOR DE USUARIO (DEMO + REAL)
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local TeleportService = game:GetService("TeleportService")
+local jugador = Players.LocalPlayer
+local placeId = game.PlaceId
+
+-- 🔊 SONIDO (reemplaza por tu ID)
+local clickSoundId = "rbxassetid://1234567890"
+
+local function makeSound(parent)
+	local s = Instance.new("Sound")
+	s.SoundId = clickSoundId
+	s.Volume = 0.7
+	s.Parent = parent
+	return s
+end
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "RastreadorUsuario"
+gui.ResetOnSpawn = false
+gui.Parent = jugador:WaitForChild("PlayerGui")
+
+-- BOTÓN ABRIR
+local botonAbrir = Instance.new("TextButton", gui)
+botonAbrir.Size = UDim2.new(0,130,0,35)
+botonAbrir.Position = UDim2.new(0,10,0.5,0)
+botonAbrir.Text = "ABRIR MENÚ"
+botonAbrir.BackgroundColor3 = Color3.fromRGB(200,0,0)
+botonAbrir.TextColor3 = Color3.new(1,1,1)
+botonAbrir.Font = Enum.Font.SourceSansBold
+botonAbrir.TextSize = 16
+local sAbrir = makeSound(botonAbrir)
+
+-- MARCO
+local marco = Instance.new("Frame", gui)
+marco.Size = UDim2.new(0,340,0,300)
+marco.Position = UDim2.new(0.35,0,0.3,0)
+marco.BackgroundColor3 = Color3.fromRGB(220,0,0)
+marco.Active = true
+marco.Draggable = true
+
+-- TÍTULO
+local titulo = Instance.new("TextLabel", marco)
+titulo.Size = UDim2.new(1,-70,0,40)
+titulo.BackgroundTransparency = 1
+titulo.Text = "RASTREADOR DE USUARIO"
+titulo.Font = Enum.Font.SourceSansBold
+titulo.TextSize = 20
+titulo.TextColor3 = Color3.fromRGB(255,0,255)
+
+-- CERRAR
+local cerrar = Instance.new("TextButton", marco)
+cerrar.Size = UDim2.new(0,30,0,30)
+cerrar.Position = UDim2.new(1,-35,0,5)
+cerrar.Text = "X"
+cerrar.Font = Enum.Font.SourceSansBold
+cerrar.TextSize = 20
+cerrar.BackgroundColor3 = Color3.fromRGB(120,0,0)
+cerrar.TextColor3 = Color3.new(1,1,1)
+local sCerrar = makeSound(cerrar)
+
+-- USUARIO
+local cajaUsuario = Instance.new("TextBox", marco)
+cajaUsuario.Position = UDim2.new(0.1,0,0.2,0)
+cajaUsuario.Size = UDim2.new(0.8,0,0,30)
+cajaUsuario.PlaceholderText = "Nombre del usuario"
+cajaUsuario.Font = Enum.Font.SourceSans
+cajaUsuario.TextSize = 16
+
+-- INFO
+local info = Instance.new("TextLabel", marco)
+info.Position = UDim2.new(0.1,0,0.33,0)
+info.Size = UDim2.new(0.8,0,0.3,0)
+info.BackgroundTransparency = 1
+info.TextWrapped = true
+info.TextYAlignment = Enum.TextYAlignment.Top
+info.Font = Enum.Font.SourceSans
+info.TextSize = 14
+info.TextColor3 = Color3.new(1,1,1)
+info.Text = "Introduce un usuario"
+
+-- BOTÓN DEMO
+local botonDemo = Instance.new("TextButton", marco)
+botonDemo.Position = UDim2.new(0.1,0,0.68,0)
+botonDemo.Size = UDim2.new(0.35,0,0,30)
+botonDemo.Text = "VER DATOS (DEMO)"
+botonDemo.Font = Enum.Font.SourceSansBold
+botonDemo.TextSize = 14
+botonDemo.BackgroundColor3 = Color3.fromRGB(140,0,0)
+botonDemo.TextColor3 = Color3.new(1,1,1)
+local sDemo = makeSound(botonDemo)
+
+-- BOTÓN REAL
+local botonReal = Instance.new("TextButton", marco)
+botonReal.Position = UDim2.new(0.55,0,0.68,0)
+botonReal.Size = UDim2.new(0.35,0,0,30)
+botonReal.Text = "UNIRSE AL JUEGO"
+botonReal.Font = Enum.Font.SourceSansBold
+botonReal.TextSize = 14
+botonReal.BackgroundColor3 = Color3.fromRGB(100,0,0)
+botonReal.TextColor3 = Color3.new(1,1,1)
+local sReal = makeSound(botonReal)
+
+-- 🎭 DEMO
+botonDemo.MouseButton1Click:Connect(function()
+	sDemo:Play()
+	if cajaUsuario.Text == "" then
+		info.Text = "❌ Escribe un usuario"
+		return
+	end
+
+	info.Text =
+		"Usuario: "..cajaUsuario.Text..
+		"\nContraseña: ************"..
+		"\nRobux: "..math.random(100,50000)..
+		"\n\n⚠️ Datos de demostración"
+end)
+
+-- 🚀 REAL
+botonReal.MouseButton1Click:Connect(function()
+	sReal:Play()
+	if cajaUsuario.Text == "" then
+		info.Text = "❌ Escribe un usuario"
+		return
+	end
+
+	info.Text = "🔍 Verificando usuario..."
+
+	local success, userId = pcall(function()
+		return Players:GetUserIdFromNameAsync(cajaUsuario.Text)
+	end)
+
+	if not success then
+		info.Text = "❌ Usuario no encontrado"
+		return
+	end
+
+	info.Text = "🚀 Uniéndote al juego..."
+	task.wait(1)
+	TeleportService:Teleport(placeId, jugador)
+end)
+
+-- ❌ CERRAR / ABRIR
+cerrar.MouseButton1Click:Connect(function()
+	sCerrar:Play()
+	marco.Visible = false
+	botonAbrir.Visible = true
+end)
+
+botonAbrir.MouseButton1Click:Connect(function()
+	sAbrir:Play()
+	marco.Visible = true
+	botonAbrir.Visible = false
+end)
